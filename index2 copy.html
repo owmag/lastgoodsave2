@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Mouse Position — Crosshair Cursor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic&display=swap" rel="stylesheet">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        cursor: crosshair;
+        overflow: hidden;
+      }
+
+      /* OMAR J slides up */
+      .text-slide-up {
+        transform: translate(-50%, -50%) translateY(-30px) !important;
+        transition: transform 0.2s ease-in-out;
+      }
+
+      /* FULL-STACK DEVELOPER slides down */
+      .text-slide-down {
+        transform: translate(-50%, -50%) translateY(30px) !important;
+        transition: transform 0.2s ease-in-out;
+      }
+      /* body keeps your original grid background */
+      body {
+        margin: 0;
+        height: 100vh;
+        background: #ffffff;
+        color: #222;
+        font-family: "Nanum Gothic", sans-serif;
+      }
+
+      /* overlay container: full viewport, uses grid to match background */
+      #highlight-grid {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        pointer-events: auto; /* now allows clicks */
+        user-select: none;
+        transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+      }
+
+      /* each cell draws its own grey border */
+      .highlight-cell {
+
+        box-sizing: border-box;
+        border: 0.5px solid #d7d7d7;
+      }
+
+      /* Letter grid - same structure as highlight grid but different color */
+      #letter-grid {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        pointer-events: none;
+        user-select: none;
+        transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+        z-index: 2;
+      }
+
+      /* Letter grid cells with different colored borders */
+      .letter-grid-cell {
+        box-sizing: border-box;
+        border: transparent; /* transparent grid*/
+      }
+
+      /* Mask grids - same structure as other grids */
+      #mask-1-grid, #mask-2-grid, #mask-3-grid {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        pointer-events: none;
+        user-select: none;
+        transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+        z-index: 3;
+      }
+
+      /* Mask grid cells */
+      .mask-1-grid-cell, .mask-2-grid-cell, .mask-3-grid-cell {
+        box-sizing: border-box;
+        border: transparent; /* transparent grid */
+      }
+
+      /* Clipping containers - positioned in grid */
+      #omar-clip-container, #fullstack-clip-container, #developer-clip-container {
+        position: absolute;
+        overflow: hidden;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      /* OMAR J letters - positioned relative to clipping container */
+      #center-letter, #letter-m, #letter-a, #letter-r, #letter-j {
+        position: absolute;
+        font-family: "Doto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+        font-variation-settings: "ROND" 0;
+        font-size: 40px;
+        color: #0727d8;
+        z-index: 5;
+        pointer-events: none;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease-in-out;
+      }
+
+
+      /* FULL-STACK letters - positioned relative to clipping container */
+      #bottom-w, #bottom-letter-1, #bottom-letter-2, #bottom-letter-3, #bottom-letter-4, #bottom-letter-5, #bottom-letter-6, #bottom-letter-7, #bottom-letter-8, #bottom-letter-9 {
+        position: absolute;
+        font-family: "Doto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+        font-variation-settings: "ROND" 0;
+        font-size: 40px;
+        color: #0727d8;
+        z-index: 5;
+        pointer-events: none;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        mix-blend-mode: difference;
+        transition: transform 0.2s ease-in-out;
+      }
+
+      /* DEVELOPER letters - positioned relative to clipping container */
+      #bottom-letter-10, #bottom-letter-11, #bottom-letter-12, #bottom-letter-13, #bottom-letter-14, #bottom-letter-15, #bottom-letter-16, #bottom-letter-17, #bottom-letter-18, #bottom-letter-19 {
+        position: absolute;
+        font-family: "Doto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+        font-variation-settings: "ROND" 0;
+        font-size: 40px;
+        color: #0727d8;
+        z-index: 5;
+        pointer-events: none;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        mix-blend-mode: difference;
+        transition: transform 0.2s ease-in-out;
+      }
+
+      /* PROJECT letters - positioned relative to clipping container */
+      #project-p, #project-r, #project-o, #project-j, #project-e, #project-c, #project-t, #project-space1, #project-lparen, #project-c2, #project-l, #project-i, #project-c3, #project-k, #project-e2, #project-d, #project-rparen {
+        position: absolute;
+        font-family: "Doto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+        font-variation-settings: "ROND" 0;
+        font-size: 40px;
+        color:white;
+        z-index: 5;
+        pointer-events: none;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease-in-out;
+      }
+
+      /* PROJECT letters slide up from second row to first row */
+      #project-p.text-slide-up, #project-r.text-slide-up, #project-o.text-slide-up, #project-j.text-slide-up, #project-e.text-slide-up, #project-c.text-slide-up, #project-t.text-slide-up, #project-space1.text-slide-up, #project-lparen.text-slide-up, #project-c2.text-slide-up, #project-l.text-slide-up, #project-i.text-slide-up, #project-c3.text-slide-up, #project-k.text-slide-up, #project-e2.text-slide-up, #project-d.text-slide-up, #project-rparen.text-slide-up {
+        transform: translate(-50%, -50%) translateY(-30px) !important;
+        transition: transform 0.2s ease-in-out;
+      }
+
+      /* Disable hover effects on mobile/touch devices */
+      @media (hover: none) and (pointer: coarse) {
+        .highlight-grid-cell:hover {
+          background-color: transparent !important;
+          transform: none !important;
+        }
+        
+        .highlight-grid-cell:hover::before {
+          opacity: 0 !important;
+        }
+        
+        .highlight-grid-cell:hover::after {
+          opacity: 0 !important;
+        }
+        
+        #back-arrow:hover {
+          background-color: transparent !important;
+          transform: none !important;
+        }
+        
+        #back-arrow:hover::before {
+          opacity: 0 !important;
+        }
+        
+        #back-arrow:hover::after {
+          opacity: 0 !important;
+        }
+      }
+
+      /* Style for project squares */
+
+      /* Wrapper to stabilise box size */
+      #follower-wrapper {
+        position: fixed;
+        pointer-events: none;
+        display: inline-block;
+        opacity: 0;
+        z-index: 10;
+      }
+
+      /* The text element itself */
+      #follower-text {
+        background: rgba(255, 255, 255, 1);
+        padding: 4px 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        white-space: nowrap;
+        transition: none; /* no ease */
+      }
+
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(5, 100px);
+        grid-template-rows: repeat(5, 100px);
+        transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+      }
+
+      .grid.expanded-col-2 {
+        grid-template-columns: 100px 150px 100px 100px 100px; /* Column 2 bigger */
+      }
+
+      .grid.expanded-row-3 {
+        grid-template-rows: 100px 100px 150px 100px 100px; /* Row 3 bigger */
+      }
+
+      #backArrow {
+        display: none;
+        position: fixed;
+        font-size: 4rem;
+        color: #fff;
+        z-index: 2000;
+        padding: 12px 15px;
+        border-radius: 8px;
+        opacity: 0;
+        pointer-events: none;
+        font-family: "Nanum Gothic", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+      }
+
+      #backArrow.show {
+        opacity: 1;
+        pointer-events: auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app" aria-label="Mouse tracking page" role="main">
+      <div id="highlight-grid"></div>
+      <div id="letter-grid"></div>
+      <div id="mask-1-grid">
+        <div id="omar-clip-container">
+          <div id="center-letter">O</div>
+          <div id="letter-m">M</div>
+          <div id="letter-a">A</div>
+          <div id="letter-r">R</div>
+          <div id="letter-j">J</div>
+        </div>
+      </div>
+      <div id="mask-2-grid">
+        <div id="fullstack-clip-container">
+          <div id="bottom-w">F</div>
+          <div id="bottom-letter-1">U</div>
+          <div id="bottom-letter-2">L</div>
+          <div id="bottom-letter-3">L</div>
+          <div id="bottom-letter-4">-</div>
+          <div id="bottom-letter-5">S</div>
+          <div id="bottom-letter-6">T</div>
+          <div id="bottom-letter-7">A</div>
+          <div id="bottom-letter-8">C</div>
+          <div id="bottom-letter-9">K</div>
+        </div>
+      </div>
+      <div id="mask-3-grid">
+        <div id="developer-clip-container">
+          <div id="bottom-letter-10"> </div>
+          <div id="bottom-letter-11">D</div>
+          <div id="bottom-letter-12">E</div>
+          <div id="bottom-letter-13">V</div>
+          <div id="bottom-letter-14">E</div>
+          <div id="bottom-letter-15">L</div>
+          <div id="bottom-letter-16">O</div>
+          <div id="bottom-letter-17">P</div>
+          <div id="bottom-letter-18">E</div>
+          <div id="bottom-letter-19">R</div>
+          <div id="project-p">P</div>
+          <div id="project-r">R</div>
+          <div id="project-o">O</div>
+          <div id="project-j">J</div>
+          <div id="project-e">E</div>
+          <div id="project-c">C</div>
+          <div id="project-t">T</div>
+          <div id="project-space1"> </div>
+          <div id="project-lparen">(</div>
+          <div id="project-c2">c</div>
+          <div id="project-l">l</div>
+          <div id="project-i">i</div>
+          <div id="project-c3">c</div>
+          <div id="project-k">k</div>
+          <div id="project-e2">e</div>
+          <div id="project-d">d</div>
+          <div id="project-rparen">)</div>
+        </div>
+      </div>
+      <div id="follower-wrapper">
+        <div id="follower-text">X: 0, Y: 0</div>
+      </div>
+    </main>
+    
+    <script>
+      const followerWrapper = document.getElementById('follower-wrapper');
+      const followerText = document.getElementById('follower-text');
+      const highlightGrid = document.getElementById('highlight-grid');
+      const letterGrid = document.getElementById('letter-grid');
+      const centerLetter = document.getElementById('center-letter');
+      const letterM = document.getElementById('letter-m');
+      const letterA = document.getElementById('letter-a');
+      const letterR = document.getElementById('letter-r');
+      const letterJ = document.getElementById('letter-j');
+      const projectP = document.getElementById('project-p');
+      const projectR = document.getElementById('project-r');
+      const projectO = document.getElementById('project-o');
+      const projectJ = document.getElementById('project-j');
+      const projectE = document.getElementById('project-e');
+      const projectC = document.getElementById('project-c');
+      const projectT = document.getElementById('project-t');
+      const projectSpace1 = document.getElementById('project-space1');
+      const projectLparen = document.getElementById('project-lparen');
+      const projectC2 = document.getElementById('project-c2');
+      const projectL = document.getElementById('project-l');
+      const projectI = document.getElementById('project-i');
+      const projectC3 = document.getElementById('project-c3');
+      const projectK = document.getElementById('project-k');
+      const projectE2 = document.getElementById('project-e2');
+      const projectD = document.getElementById('project-d');
+      const projectRparen = document.getElementById('project-rparen');
+      const bottomW = document.getElementById('bottom-w');
+      const bottomLetter1 = document.getElementById('bottom-letter-1');
+      const bottomLetter2 = document.getElementById('bottom-letter-2');
+      const bottomLetter3 = document.getElementById('bottom-letter-3');
+      const bottomLetter4 = document.getElementById('bottom-letter-4');
+      const bottomLetter5 = document.getElementById('bottom-letter-5');
+      const bottomLetter6 = document.getElementById('bottom-letter-6');
+      const bottomLetter7 = document.getElementById('bottom-letter-7');
+      const bottomLetter8 = document.getElementById('bottom-letter-8');
+      const bottomLetter9 = document.getElementById('bottom-letter-9');
+      const bottomLetter10 = document.getElementById('bottom-letter-10');
+      const bottomLetter11 = document.getElementById('bottom-letter-11');
+      const bottomLetter12 = document.getElementById('bottom-letter-12');
+      const bottomLetter13 = document.getElementById('bottom-letter-13');
+      const bottomLetter14 = document.getElementById('bottom-letter-14');
+      const bottomLetter15 = document.getElementById('bottom-letter-15');
+      const bottomLetter16 = document.getElementById('bottom-letter-16');
+      const bottomLetter17 = document.getElementById('bottom-letter-17');
+      const bottomLetter18 = document.getElementById('bottom-letter-18');
+      const bottomLetter19 = document.getElementById('bottom-letter-19');
+      const backArrow = document.createElement('div');
+      backArrow.id = 'backArrow';
+      backArrow.innerHTML = '←'; 
+      document.body.appendChild(backArrow);
+
+      const offsetX = 20; // Distance in pixels to offset horizontally from cursor
+      const offsetY = 20; // Distance in pixels to offset vertically from cursor
+      const padding = 20; // Distance from edge before snapping
+
+      let cols = 0;
+      let rows = 0;
+      let expandedCell = null;
+      let isMouseDown = false; 
+      let mouseDownOnCell = null; // track which cell was pressed
+      let isHoveringBackArrow = false;
+      let arrowMouseDown = false;
+      let justCollapsed = false;
+
+      // Landing cascade animation on resize (all start same time, cascade landing)
+      function landingCascadeAnimation() {
+        // Generate random characters for each letter
+        const nonLetters = '0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+        
+        const cascadeLanding = (element, finalLetter, landingDelay) => {
+          // Generate 6 random characters
+          const randomChars = [];
+          for (let i = 0; i < 6; i++) {
+            let randomChar;
+            do {
+              randomChar = nonLetters[Math.floor(Math.random() * nonLetters.length)];
+            } while (randomChars.includes(randomChar));
+            randomChars.push(randomChar);
+          }
+          
+          let currentIndex = 0;
+          let isLanding = false;
+          
+          const animateChar = () => {
+            if (!isLanding) {
+              // Keep shuffling random characters
+              element.textContent = randomChars[currentIndex];
+              currentIndex = (currentIndex + 1) % randomChars.length;
+              setTimeout(animateChar, 125);
+            } else {
+              // Land on final letter
+              element.textContent = finalLetter;
+            }
+          };
+          
+          // Start shuffling immediately
+          animateChar();
+          
+          // Set landing time
+          setTimeout(() => {
+            isLanding = true;
+          }, landingDelay);
+        };
+        
+        // All letters start shuffling at the same time (0ms), but land with cascading delays
+        // OMAR J letters with cascading landing
+        cascadeLanding(centerLetter, 'O', 0);    // O - lands immediately
+        cascadeLanding(letterM, 'M', 100);        // M - lands after 50ms
+        cascadeLanding(letterA, 'A', 150);       // A - lands after 100ms
+        cascadeLanding(letterR, 'R', 200);       // R - lands after 150ms
+        cascadeLanding(letterJ, 'J', 350);       // J - lands after 200ms
+
+
+        // PROJECT letters with cascading landing
+        cascadeLanding(projectP, 'P', 400);           // P - lands after 400ms
+        cascadeLanding(projectR, 'R', 450);           // R - lands after 450ms
+        cascadeLanding(projectO, 'O', 500);           // O - lands after 500ms
+        cascadeLanding(projectJ, 'J', 550);           // J - lands after 550ms
+        cascadeLanding(projectE, 'E', 600);           // E - lands after 600ms
+        cascadeLanding(projectC, 'C', 650);           // C - lands after 650ms
+        cascadeLanding(projectT, 'T', 700);           // T - lands after 700ms
+        cascadeLanding(projectSpace1, ' ', 0);      // Space - lands after 750ms
+        cascadeLanding(projectLparen, '(', 0);      // ( - lands after 800ms
+        cascadeLanding(projectC2, 'c', 850);          // c - lands after 850ms
+        cascadeLanding(projectL, 'l', 900);           // l - lands after 900ms
+        cascadeLanding(projectI, 'i', 950);           // i - lands after 950ms
+        cascadeLanding(projectC3, 'c', 1000);         // c - lands after 1000ms
+        cascadeLanding(projectK, 'k', 1050);          // k - lands after 1050ms
+        cascadeLanding(projectE2, 'e', 1100);         // e - lands after 1100ms
+        cascadeLanding(projectD, 'd', 1150);          // d - lands after 1150ms
+        cascadeLanding(projectRparen, ')', 1200);     // ) - lands after 1200ms
+
+        // FULL-STACK DEVELOPER letters with cascading landing
+        cascadeLanding(bottomW, 'F', 250);           // F - lands after 250ms
+        cascadeLanding(bottomLetter1, 'U', 300);     // U - lands after 300ms
+        cascadeLanding(bottomLetter2, 'L', 350);     // L - lands after 350ms
+        cascadeLanding(bottomLetter3, 'L', 400);     // L - lands after 400ms
+        cascadeLanding(bottomLetter4, '-', 450);     // - - lands after 450ms
+        cascadeLanding(bottomLetter5, 'S', 500);     // S - lands after 500ms
+        cascadeLanding(bottomLetter6, 'T', 550);    // T - lands after 550ms
+        cascadeLanding(bottomLetter7, 'A', 600);    // A - lands after 600ms
+        cascadeLanding(bottomLetter8, 'C', 650);    // C - lands after 650ms
+        cascadeLanding(bottomLetter9, 'K', 700);    // K - lands after 700ms
+        cascadeLanding(bottomLetter10, ' ', 750);   // (space) - lands after 750ms
+        cascadeLanding(bottomLetter11, 'D', 800);   // D - lands after 800ms
+        cascadeLanding(bottomLetter12, 'E', 850);   // E - lands after 850ms
+        cascadeLanding(bottomLetter13, 'V', 900);   // V - lands after 900ms
+        cascadeLanding(bottomLetter14, 'E', 950);   // E - lands after 950ms
+        cascadeLanding(bottomLetter15, 'L', 1000);  // L - lands after 1000ms
+        cascadeLanding(bottomLetter16, 'O', 1050);  // O - lands after 1050ms
+        cascadeLanding(bottomLetter17, 'P', 1100);  // P - lands after 1100ms
+        cascadeLanding(bottomLetter18, 'E', 1150);  // E - lands after 1150ms
+        cascadeLanding(bottomLetter19, 'R', 1200);  // R - lands after 1200ms
+      }
+
+      window.addEventListener('resize', () => {
+        // If there's an expanded cell, collapse it properly to re-enable follower text
+        if (expandedCell) {
+          collapseCell(expandedCell);
+        } else {
+          // Re-enable follower text if no cell was expanded
+          followerWrapper.style.display = 'block';
+        }
+        
+        mouseDownOnCell = null;    // clear pressed cell ref
+        isMouseDown = false;       // reset mouse state
+        
+        setupGrid();
+        setupLetterGrid();
+        setupOmarClipMask();
+        setupFullStackClipMask();
+        setupDeveloperClipMask();
+        spawnProjects();
+        landingCascadeAnimation();      // Apply cascading animation on resize
+      });
+
+      // Setup grid cells based on viewport size
+      function setupGrid() {
+        highlightGrid.innerHTML = ''; // Clear existing cells if any
+        cols = Math.ceil(window.innerWidth / 30);
+        rows = Math.ceil(window.innerHeight / 30);  
+        const totalCells = cols * rows;
+        highlightGrid.style.gridTemplateColumns = Array(cols).fill('30px').join(' ');
+        highlightGrid.style.gridTemplateRows = Array(rows).fill('30px').join(' ');  
+
+        // Create empty grid
+        for (let i = 0; i < totalCells; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'highlight-cell';
+          highlightGrid.appendChild(cell);
+        }
+      }
+
+      function darkenHex(hex, amount = 40) {
+        const num = parseInt(hex.slice(1), 16);
+        let r = (num >> 16) - amount;
+        let g = ((num >> 8) & 0x00FF) - amount;
+        let b = (num & 0x0000FF) - amount;
+        r = r < 0 ? 0 : r;
+        g = g < 0 ? 0 : g;
+        b = b < 0 ? 0 : b;
+        return `#${(r << 16 | g << 8 | b).toString(16).padStart(6, '0')}`;
+      }
+
+      // Setup letter grid - same structure as main grid
+      function setupLetterGrid() {
+        letterGrid.innerHTML = ''; // Clear existing cells if any
+        const letterCols = Math.ceil(window.innerWidth / 30);
+        const letterRows = Math.ceil(window.innerHeight / 30);
+        const totalLetterCells = letterCols * letterRows;
+        
+        letterGrid.style.gridTemplateColumns = Array(letterCols).fill('30px').join(' ');
+        letterGrid.style.gridTemplateRows = Array(letterRows).fill('30px').join(' ');
+
+        // Create letter grid cells
+        for (let i = 0; i < totalLetterCells; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'letter-grid-cell';
+          letterGrid.appendChild(cell);
+        }
+        
+        // Position O in top row, 7 columns from the right (moved 2 left)
+        const startCol = letterCols - 7; // 7 columns from the right (was 5)
+        const startRow = 1; // Second row (moved down one)
+        
+        // Position letters relative to the clipping container (15px = center of 30px cell)
+        const letterSpacing = 30; // One grid square width
+        
+        // O - first position
+        centerLetter.style.left = '15px';
+        centerLetter.style.top = '15px';
+        centerLetter.style.transform = 'translate(-50%, -50%)';
+        
+        // M - right next to O
+        letterM.style.left = (15 + letterSpacing) + 'px';
+        letterM.style.top = '15px';
+        letterM.style.transform = 'translate(-50%, -50%)';
+        
+        // A - right next to M
+        letterA.style.left = (15 + letterSpacing * 2) + 'px';
+        letterA.style.top = '15px';
+        letterA.style.transform = 'translate(-50%, -50%)';
+        
+        // R - right next to A
+        letterR.style.left = (15 + letterSpacing * 3) + 'px';
+        letterR.style.top = '15px';
+        letterR.style.transform = 'translate(-50%, -50%)';
+        
+        // J - one blank space after R
+        letterJ.style.left = (15 + letterSpacing * 5) + 'px'; // Skip one position (4) for blank space
+        letterJ.style.top = '15px';
+        letterJ.style.transform = 'translate(-50%, -50%)';
+        
+        
+        // Check if screen is smaller than 22 squares (660px)
+        const isSmallScreen = window.innerWidth < 660;
+        
+        // Position FULL-STACK letters relative to their container (15px = center of 30px cell)
+        const fullStackLetters = [bottomW, bottomLetter1, bottomLetter2, bottomLetter3, bottomLetter4, bottomLetter5, bottomLetter6, bottomLetter7, bottomLetter8, bottomLetter9];
+        
+        fullStackLetters.forEach((letter, index) => {
+          letter.style.left = (15 + letterSpacing * index) + 'px';
+          letter.style.top = '15px';
+          letter.style.transform = 'translate(-50%, -50%)';
+        });
+        
+        // Position DEVELOPER letters relative to their container (15px = center of 30px cell)
+        const developerLetters = [bottomLetter10, bottomLetter11, bottomLetter12, bottomLetter13, bottomLetter14, bottomLetter15, bottomLetter16, bottomLetter17, bottomLetter18, bottomLetter19];
+        
+        developerLetters.forEach((letter, index) => {
+          letter.style.left = (15 + letterSpacing * index) + 'px';
+          letter.style.top = '15px';
+          letter.style.transform = 'translate(-50%, -50%)';
+        });
+        
+        // Position PROJECT letters in the second row (hidden by default)
+        const projectLetters = [projectP, projectR, projectO, projectJ, projectE, projectC, projectT, projectSpace1, projectLparen, projectC2, projectL, projectI, projectC3, projectK, projectE2, projectD, projectRparen];
+        
+        projectLetters.forEach((letter, index) => {
+          letter.style.left = (45 + letterSpacing * index) + 'px'; // Moved one cell to the right (15 + 30 = 45)
+          letter.style.top = '45px'; // Second row center (30px + 15px = 45px)
+          letter.style.transform = 'translate(-50%, -50%)';
+        });
+      }
+
+      function setupOmarClipMask() {
+        const clipContainer = document.getElementById('omar-clip-container');
+        const letterCols = Math.ceil(window.innerWidth / 30);
+        const startCol = letterCols - 7; // 7 columns from the right (moved one cell left)
+        const startRow = 1;
+        
+        // Position container using grid cell coordinates
+        const maskX = startCol * 30; // No need to move left since WELCOME is removed
+        const maskY = startRow * 30;
+        const maskWidth = 6 * 30; // 6 cells wide (O, M, A, R, blank, J)
+        const maskHeight = 30; // 1 cell tall (only OMAR J row)
+        
+        clipContainer.style.left = maskX + 'px';
+        clipContainer.style.top = maskY + 'px';
+        clipContainer.style.width = maskWidth + 'px';
+        clipContainer.style.height = maskHeight + 'px';
+      }
+
+      function setupFullStackClipMask() {
+        const clipContainer = document.getElementById('fullstack-clip-container');
+        const letterCols = Math.ceil(window.innerWidth / 30);
+        const letterRows = Math.ceil(window.innerHeight / 30);
+        const isSmallScreen = window.innerWidth < 660;
+        
+        if (isSmallScreen) {
+          // Small screen: FULL-STACK on fifth last row
+          const fullStackRow = letterRows - 5;
+          const endCol = letterCols - 2;
+          
+          const maskX = (endCol - 9) * 30; // Start from 9 positions left of endCol (moved one cell left)
+          const maskY = fullStackRow * 30;
+          const maskWidth = 10 * 30; // 10 cells wide (F, U, L, L, -, S, T, A, C, K)
+          const maskHeight = 30; // 1 cell tall
+          
+          clipContainer.style.left = maskX + 'px';
+          clipContainer.style.top = maskY + 'px';
+          clipContainer.style.width = maskWidth + 'px';
+          clipContainer.style.height = maskHeight + 'px';
+        } else {
+          // Large screen: FULL-STACK part of single row
+          const bottomRow = letterRows - 3;
+          const endCol = letterCols - 2;
+          
+          const maskX = (endCol - 19) * 30; // Start from 19 positions left of endCol (moved one cell right)
+          const maskY = bottomRow * 30;
+          const maskWidth = 10 * 30; // 9 cells wide (F, U, L, L, -, S, T, A, C, K)
+          const maskHeight = 30; // 1 cell tall
+          
+          clipContainer.style.left = maskX + 'px';
+          clipContainer.style.top = maskY + 'px';
+          clipContainer.style.width = maskWidth + 'px';
+          clipContainer.style.height = maskHeight + 'px';
+        }
+      }
+
+      function setupDeveloperClipMask() {
+        const clipContainer = document.getElementById('developer-clip-container');
+        const letterCols = Math.ceil(window.innerWidth / 30);
+        const letterRows = Math.ceil(window.innerHeight / 30);
+        const isSmallScreen = window.innerWidth < 660;
+        
+        if (isSmallScreen) {
+          // Small screen: DEVELOPER on third last row
+          const developerRow = letterRows - 3;
+          const endCol = letterCols - 2;
+          
+          const maskX = (endCol - 9) * 30; // Start from 9 positions left of endCol (moved one cell left)
+          const maskY = developerRow * 30;
+          const maskWidth = 10 * 30; // 10 cells wide (space, D, E, V, E, L, O, P, E, R)
+          const maskHeight = 90; // 3 cells tall (DEVELOPER row + PROJECT row + extra space)
+          
+          clipContainer.style.left = maskX + 'px';
+          clipContainer.style.top = maskY + 'px';
+          clipContainer.style.width = maskWidth + 'px';
+          clipContainer.style.height = maskHeight + 'px';
+        } else {
+          // Large screen: DEVELOPER part of single row
+          const bottomRow = letterRows - 3;
+          const endCol = letterCols - 2;
+          
+          const maskX = (endCol - 9) * 30; // Start from 9 positions left of endCol (moved one cell right)
+          const maskY = bottomRow * 30;
+          const maskWidth = 10 * 30; // 10 cells wide (space, D, E, V, E, L, O, P, E, R)
+          const maskHeight = 90; // 3 cells tall (DEVELOPER row + PROJECT row + extra space)
+          
+          clipContainer.style.left = maskX + 'px';
+          clipContainer.style.top = maskY + 'px';
+          clipContainer.style.width = maskWidth + 'px';
+          clipContainer.style.height = maskHeight + 'px';
+        }
+      }
+
+      // Function to update PROJECT letters with dynamic project number
+      function updateProjectText(projectNumber) {
+        const projectText = `PROJECT ${projectNumber}`;
+        const projectLetters = [projectP, projectR, projectO, projectJ, projectE, projectC, projectT, projectSpace1, projectLparen, projectC2, projectL, projectI, projectC3, projectK, projectE2, projectD, projectRparen];
+        
+        // Clear all letters first
+        projectLetters.forEach(letter => {
+          if (letter) letter.textContent = '';
+        });
+        
+        // Set the text based on project number
+        if (projectNumber === 1) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '1';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        } else if (projectNumber === 2) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '2';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        } else if (projectNumber === 3) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '3';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        } else if (projectNumber === 4) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '4';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        } else if (projectNumber === 5) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '5';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        } else if (projectNumber === 6) {
+          projectP.textContent = 'P';
+          projectR.textContent = 'R';
+          projectO.textContent = 'O';
+          projectJ.textContent = 'J';
+          projectE.textContent = 'E';
+          projectC.textContent = 'C';
+          projectT.textContent = 'T';
+          projectSpace1.textContent = ' ';
+          projectLparen.textContent = '6';
+          projectC2.textContent = '';
+          projectL.textContent = '';
+          projectI.textContent = '';
+          projectC3.textContent = '';
+          projectK.textContent = '';
+          projectE2.textContent = '';
+          projectD.textContent = '';
+          projectRparen.textContent = '';
+        }
+      }
+
+      function expandCell(cell) {
+        expandedCell = cell;
+        cell.classList.add('expanded');
+        backArrow.classList.add('show');
+        
+        // Disable follower text when project is expanded
+        followerWrapper.style.display = 'none';
+        
+        // Slide letters up when project opens
+        slideLettersUp();
+
+        const cells = Array.from(highlightGrid.children);
+        const clickedIndex = cells.indexOf(cell);
+        const clickedRow = Math.floor(clickedIndex / cols);
+        const clickedCol = clickedIndex % cols;
+
+        // Determine which project was clicked and update PROJECT text
+        const projectNumber = (clickedIndex % 6) + 1; // Projects cycle through 1-6
+        updateProjectText(projectNumber);
+
+        highlightGrid.style.transition = 'grid-template-columns 0.4s ease, grid-template-rows 0.4s ease';
+
+        const colSizes = Array.from({ length: cols }, (_, c) =>
+          c === clickedCol ? `${window.innerWidth}px` : `0px`
+        );
+        const rowSizes = Array.from({ length: rows }, (_, r) =>
+          r === clickedRow ? `${window.innerHeight}px` : `0px`
+        );
+
+        highlightGrid.style.gridTemplateColumns = colSizes.join(' ');
+        highlightGrid.style.gridTemplateRows = rowSizes.join(' ');
+
+        cell.style.gridColumn = `${clickedCol + 1} / span 1`;
+        cell.style.gridRow = `${clickedRow + 1} / span 1`;
+        cell.style.zIndex = 1000;
+      }
+
+      function collapseCell(cell) {
+        cell.classList.remove('expanded');
+        backArrow.classList.remove('show');
+        expandedCell = null;
+        
+        // Re-enable follower text when project is collapsed
+        followerWrapper.style.display = 'block';
+        
+        // Set flag to prevent immediate hover effects
+        justCollapsed = true;
+        followerText.textContent = '';
+        followerWrapper.style.opacity = 0;
+        
+        // Clear flag on next mouse move
+        setTimeout(() => { justCollapsed = false; }, 50);
+        
+        // Clear PROJECT letters when project is closed
+        const projectLetters = [projectP, projectR, projectO, projectJ, projectE, projectC, projectT, projectSpace1, projectLparen, projectC2, projectL, projectI, projectC3, projectK, projectE2, projectD, projectRparen];
+        projectLetters.forEach(letter => {
+          if (letter) {
+            letter.textContent = '';
+            letter.classList.remove('text-slide-up');
+            letter.classList.remove('text-slide-down');
+          }
+        });
+        
+        // Bring letters back down to original position
+        const letters = [
+          centerLetter, letterM, letterA, letterR, letterJ,
+          projectP, projectR, projectO, projectJ, projectE, projectC, projectT, projectSpace1, projectLparen, projectC2, projectL, projectI, projectC3, projectK, projectE2, projectD, projectRparen,
+          bottomW, bottomLetter1, bottomLetter2, bottomLetter3, bottomLetter4,
+          bottomLetter5, bottomLetter6, bottomLetter7, bottomLetter8, bottomLetter9,
+          bottomLetter10, bottomLetter11, bottomLetter12, bottomLetter13, bottomLetter14,
+          bottomLetter15, bottomLetter16, bottomLetter17, bottomLetter18, bottomLetter19
+        ];
+        
+        letters.forEach(letter => {
+          if (letter) {
+            letter.classList.remove('text-slide-up');
+            letter.classList.remove('text-slide-down');
+          }
+        });
+
+        const normalSize = 30;
+
+        highlightGrid.style.transition = 'grid-template-columns 0.4s ease, grid-template-rows 0.4s ease';
+        highlightGrid.style.gridTemplateColumns = Array(cols).fill(`${normalSize}px`).join(' ');
+        highlightGrid.style.gridTemplateRows = Array(rows).fill(`${normalSize}px`).join(' ');
+
+        cell.style.gridColumn = '';
+        cell.style.gridRow = '';
+        cell.style.zIndex = '';
+      }
+
+      // Back arrow event handlers
+      backArrow.addEventListener('mousedown', (e) => {
+        arrowMouseDown = true;
+        backArrow.style.opacity = 0.6;
+        e.preventDefault();
+      });
+
+      backArrow.addEventListener('mouseup', (e) => {
+        backArrow.style.opacity = 1;
+        if (!arrowMouseDown) return;
+        arrowMouseDown = false;
+
+        const rect = backArrow.getBoundingClientRect();
+        const x = e.clientX;
+        const y = e.clientY;
+
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          if (expandedCell) {
+            collapseCell(expandedCell);
+          }
+        }
+      });
+
+      backArrow.addEventListener('mouseleave', () => {
+        isHoveringBackArrow = false;
+        if (arrowMouseDown) {
+          backArrow.style.opacity = 1;
+        }
+      });
+
+      backArrow.addEventListener('mouseenter', () => {
+        if (justCollapsed) return; // Skip this hover event
+        
+        isHoveringBackArrow = true;
+        followerText.textContent = 'Back';
+        followerWrapper.style.opacity = 1; // Show the wrapper when hovering
+        if (arrowMouseDown) {
+          backArrow.style.opacity = 0.6;
+        }
+      });
+
+      // Calculate which cells are reserved for letters
+      function getReservedLetterCells() {
+        const reservedCells = new Set();
+        const letterCols = Math.ceil(window.innerWidth / 30);
+        const letterRows = Math.ceil(window.innerHeight / 30);
+        
+        // OMAR J letters (row 1, columns from startCol to startCol+5)
+        const startCol = letterCols - 7; // 7 columns from the right (moved one cell left)
+        const startRow = 1; // Second row
+        
+        // Reserve cells for O, M, A, R, blank space, and J
+        for (let i = 0; i < 6; i++) {
+          const col = startCol + i;
+          reservedCells.add(`${startRow}-${col}`);
+        }
+        
+        // Check if screen is smaller than 22 squares (660px)
+        const isSmallScreen = window.innerWidth < 660;
+        
+        if (isSmallScreen) {
+          // Split into two rows with empty row between: FULL-STACK (fifth last row) and DEVELOPER (third last row)
+          const developerRow = letterRows - 3; // Third last row
+          const fullStackRow = letterRows - 5; // Fifth last row (two above developer row)
+          const endCol = letterCols - 2; // Second most right column
+          
+          // Reserve cells for DEVELOPER (10 letters: space, D, E, V, E, L, O, P, E, R)
+          for (let i = 0; i < 10; i++) {
+            const col = endCol - 9 + i; // Start from 9 positions left of endCol (moved one cell left)
+            reservedCells.add(`${developerRow}-${col}`);
+          }
+          
+          // Reserve cells for FULL-STACK (9 letters: F, U, L, L, -, S, T, A, C, K)
+          for (let i = 0; i < 9; i++) {
+            const col = endCol - 8 + i; // Start from 8 positions left of endCol (moved one cell left)
+            reservedCells.add(`${fullStackRow}-${col}`);
+          }
+          
+        } else {
+          // Original single row layout - FULL-STACK DEVELOPER (third last row, columns from endCol-18 to endCol-1)
+          const bottomRow = letterRows - 3; // Third last row
+          const endCol = letterCols - 2; // Second most right column
+          
+          // Reserve cells for all 20 letters (FULL-STACK + empty cell + DEVELOPER)
+          for (let i = 0; i < 20; i++) {
+            const col = endCol - 19 + i; // Start from 19 positions left of endCol
+            reservedCells.add(`${bottomRow}-${col}`);
+          }
+        }
+        
+        return reservedCells;
+      }
+
+      function spawnProjects() {
+        const cells = Array.from(highlightGrid.children);
+        const usedIndices = new Set();
+        const reservedCells = getReservedLetterCells();
+
+        // Define your portfolio items with bound colors
+        const projects = [
+          { name: "Project One",  color: "#ac5d53" },
+          { name: "Project Two",  color: "#5EA4AC" },
+          { name: "Project Three",color: "#9CA2AD" },
+          { name: "Project Four", color: "#1A5AB9" },
+          { name: "Project Five", color: "#DEDAB2" },
+          { name: "Project Six",  color: "#047980" }
+        ];
+
+        document.addEventListener('mouseup', () => {
+          arrowMouseDown = false;
+          isMouseDown = false;
+          mouseDownOnCell = null;
+          backArrow.style.opacity = 1;
+        });
+
+        projects.forEach(project => {
+          let randomIndex;
+          let valid = false;
+
+          while (!valid) {
+            randomIndex = Math.floor(Math.random() * cells.length);
+            const col = randomIndex % cols;
+            const row = Math.floor(randomIndex / cols);
+            const cellKey = `${row}-${col}`;
+            
+            // Check if cell is not reserved for letters and meets other criteria
+            if (col !== cols - 1 && row !== rows - 1 && !usedIndices.has(randomIndex) && !reservedCells.has(cellKey)) {
+              // Additional restrictions: no projects above top text or below bottom text
+              const isSmallScreen = window.innerWidth < 660;
+              let isValidRow = true;
+              
+              if (isSmallScreen) {
+                // Small screen: no projects above OMAR J (row 1) or below FULL-STACK (fifth last row)
+                const omarRow = 1; // OMAR J row
+                const fullStackRow = Math.ceil(window.innerHeight / 30) - 5; // Fifth last row
+                
+                if (row <= omarRow || row >= fullStackRow) {
+                  isValidRow = false;
+                }
+              } else {
+                // Large screen: no projects above OMAR J (row 1) or below FULL-STACK DEVELOPER (third last row)
+                const omarRow = 1; // OMAR J row
+                const bottomRow = Math.ceil(window.innerHeight / 30) - 3; // Third last row
+                
+                if (row <= omarRow || row >= bottomRow) {
+                  isValidRow = false;
+                }
+              }
+              
+              if (isValidRow) {
+                valid = true;
+              }
+            }
+          }
+
+          usedIndices.add(randomIndex);
+          const cell = cells[randomIndex];
+
+          cell.classList.add('project-cell');
+          cell.style.backgroundColor = project.color;
+          cell.dataset.project = project.name;
+
+          cell.addEventListener('mousedown', () => {
+            if (cell.classList.contains('expanded')) return; // skip darkening if expanded
+            isMouseDown = true;
+            mouseDownOnCell = cell;
+            cell.style.backgroundColor = darkenHex(project.color, 40);
+          });
+
+          cell.addEventListener('mouseenter', () => {
+            if (justCollapsed) return; // Skip this hover event
+            
+            followerText.textContent = project.name;
+            followerWrapper.style.opacity = 1; // Show the wrapper when hovering
+            if (isMouseDown) {
+              cell.style.backgroundColor = darkenHex(project.color, 40);
+            }
+          });
+
+          cell.addEventListener('mouseleave', () => {
+            if (isMouseDown) {
+              cell.style.backgroundColor = project.color;
+            }
+          });
+
+          const restoreColor = () => {
+            cell.style.backgroundColor = project.color;
+          };
+
+          // Mouseup logic to expand/collapse
+          cell.addEventListener('mouseup', () => {
+            if (cell.classList.contains('expanded')) return; // do nothing if already expanded
+            if (mouseDownOnCell !== cell) return;
+            restoreColor();
+
+            if (expandedCell && expandedCell !== cell) {
+              collapseCell(expandedCell);
+            }
+            expandCell(cell);
+          });
+
+          // Restore color on mouse leave
+          cell.addEventListener('mouseleave', restoreColor);
+        });
+      }
+
+      // Init
+      // Prevent zoom gestures
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+      });
+      
+      document.addEventListener('gesturechange', function (e) {
+        e.preventDefault();
+      });
+      
+      document.addEventListener('gestureend', function (e) {
+        e.preventDefault();
+      });
+
+      setupGrid();
+      setupLetterGrid();
+      setupOmarClipMask();
+      setupFullStackClipMask();
+      setupDeveloperClipMask();
+      spawnProjects(); // Change number to how many project squares you want
+
+      // Separate animations for OMAR J (slide up) and FULL-STACK DEVELOPER (slide down)
+      function slideLettersUp() {
+        console.log('Sliding letters up and down!'); // Debug log
+        
+        // OMAR J letters - slide UP
+        const omarLetters = [centerLetter, letterM, letterA, letterR, letterJ];
+        omarLetters.forEach(letter => {
+          if (letter) {
+            console.log('Sliding UP:', letter.id); // Debug log
+            letter.classList.add('text-slide-up');
+          }
+        });
+        
+        
+        // PROJECT letters - slide UP from hidden position to visible
+        const projectLetters = [projectP, projectR, projectO, projectJ, projectE, projectC, projectT, projectSpace1, projectLparen, projectC2, projectL, projectI, projectC3, projectK, projectE2, projectD, projectRparen];
+        projectLetters.forEach(letter => {
+          if (letter) {
+            console.log('Sliding UP:', letter.id); // Debug log
+            letter.classList.add('text-slide-up');
+          }
+        });
+        
+        // FULL-STACK DEVELOPER letters - slide DOWN
+        const developerLetters = [
+          bottomW, bottomLetter1, bottomLetter2, bottomLetter3, bottomLetter4,
+          bottomLetter5, bottomLetter6, bottomLetter7, bottomLetter8, bottomLetter9,
+          bottomLetter10, bottomLetter11, bottomLetter12, bottomLetter13, bottomLetter14,
+          bottomLetter15, bottomLetter16, bottomLetter17, bottomLetter18, bottomLetter19
+        ];
+        
+        developerLetters.forEach(letter => {
+          if (letter) {
+            console.log('Sliding DOWN:', letter.id); // Debug log
+            letter.classList.add('text-slide-down');
+          }
+        });
+      }
+
+      document.addEventListener('mousemove', function(e) {
+        // Only update follower text if not hovering over a project cell or back arrow
+        if (!isHoveringBackArrow && !e.target.classList.contains('project-cell')) {
+          followerText.textContent = ''; // Clear follower text when not hovering over specific elements
+          followerWrapper.style.opacity = 0; // Hide the wrapper when empty
+          return; // Skip positioning when hidden
+        }
+
+        const rect = followerWrapper.getBoundingClientRect();
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+
+        let left = e.clientX + offsetX;
+        let top = e.clientY + offsetY;
+
+        if (left + rect.width > windowWidth - padding) {
+          left = windowWidth - rect.width - padding;
+        }
+        if (top + rect.height > windowHeight - padding) {
+          top = windowHeight - rect.height - padding;
+        }
+
+        followerWrapper.style.left = left + 'px';
+        followerWrapper.style.top = top + 'px';
+        followerWrapper.style.opacity = 1;
+      });
+
+      // Prevent pinch zoom with ctrl+wheel
+      window.addEventListener('wheel', function(e) {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Hide follower on mouse leave
+      document.addEventListener('mouseleave', function() {
+        followerWrapper.style.opacity = 0;
+      });
+
+
+      // Modular animation function for any letter element
+      function animateLetter(element, finalLetter, delay = 0) {
+        // Start with blank space
+        element.textContent = '';
+        
+        // Generate 6 random non-letter characters
+        const nonLetters = '0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+        const randomChars = [];
+        
+        for (let i = 0; i < 6; i++) {
+          let randomChar;
+          do {
+            randomChar = nonLetters[Math.floor(Math.random() * nonLetters.length)];
+          } while (randomChars.includes(randomChar)); // Avoid duplicates
+          randomChars.push(randomChar);
+        }
+        
+        let currentIndex = 0;
+        
+        const animateChar = () => {
+          if (currentIndex < randomChars.length) {
+            element.textContent = randomChars[currentIndex];
+            currentIndex++;
+            setTimeout(animateChar, 125); // 125ms delay between characters
+          } else {
+            element.textContent = finalLetter; // Final letter
+          }
+        };
+        
+        // Start animation after specified delay
+        setTimeout(animateChar, 250 + delay);
+      }
+
+      // Start the animation for all OMAR J letters with micro cascading delays
+      animateLetter(centerLetter, 'O', 0);    // O - starts immediately
+      animateLetter(letterM, 'M', 50);        // M - 50ms delay
+      animateLetter(letterA, 'A', 100);       // A - 100ms delay
+      animateLetter(letterR, 'R', 150);       // R - 150ms delay
+      animateLetter(letterJ, 'J', 200);       // J - 200ms delay
+
+
+      // Start the animation for all PROJECT letters with micro cascading delays
+      animateLetter(projectP, 'P', 400);           // P - 400ms delay
+      animateLetter(projectR, 'R', 450);           // R - 450ms delay
+      animateLetter(projectO, 'O', 500);           // O - 500ms delay
+      animateLetter(projectJ, 'J', 550);           // J - 550ms delay
+      animateLetter(projectE, 'E', 600);           // E - 600ms delay
+      animateLetter(projectC, 'C', 650);           // C - 650ms delay
+      animateLetter(projectT, 'T', 700);           // T - 700ms delay
+      animateLetter(projectSpace1, ' ', 750);      // Space - 750ms delay
+      animateLetter(projectLparen, '(', 800);      // ( - 800ms delay
+      animateLetter(projectC2, 'c', 850);          // c - 850ms delay
+      animateLetter(projectL, 'l', 900);           // l - 900ms delay
+      animateLetter(projectI, 'i', 950);           // i - 950ms delay
+      animateLetter(projectC3, 'c', 1000);         // c - 1000ms delay
+      animateLetter(projectK, 'k', 1050);          // k - 1050ms delay
+      animateLetter(projectE2, 'e', 1100);         // e - 1100ms delay
+      animateLetter(projectD, 'd', 1150);          // d - 1150ms delay
+      animateLetter(projectRparen, ')', 1200);     // ) - 1200ms delay
+
+      // Start the animation for all FULL-STACK DEVELOPER letters with micro cascading delays
+      animateLetter(bottomW, 'F', 250);           // F - 250ms delay
+      animateLetter(bottomLetter1, 'U', 300);     // U - 300ms delay
+      animateLetter(bottomLetter2, 'L', 350);     // L - 350ms delay
+      animateLetter(bottomLetter3, 'L', 400);     // L - 400ms delay
+      animateLetter(bottomLetter4, '-', 450);     // - - 450ms delay
+      animateLetter(bottomLetter5, 'S', 500);    // S - 500ms delay
+      animateLetter(bottomLetter6, 'T', 550);    // T - 550ms delay
+      animateLetter(bottomLetter7, 'A', 600);    // A - 600ms delay
+      animateLetter(bottomLetter8, 'C', 650);    // C - 650ms delay
+      animateLetter(bottomLetter9, 'K', 700);    // K - 700ms delay
+      animateLetter(bottomLetter10, ' ', 750);   // (space) - 750ms delay
+      animateLetter(bottomLetter11, 'D', 800);   // D - 800ms delay
+      animateLetter(bottomLetter12, 'E', 850);   // E - 850ms delay
+      animateLetter(bottomLetter13, 'V', 900);   // V - 900ms delay
+      animateLetter(bottomLetter14, 'E', 950);   // E - 950ms delay
+      animateLetter(bottomLetter15, 'L', 1000);  // L - 1000ms delay
+      animateLetter(bottomLetter16, 'O', 1050);  // O - 1050ms delay
+      animateLetter(bottomLetter17, 'P', 1100);  // P - 1100ms delay
+      animateLetter(bottomLetter18, 'E', 1150);  // E - 1150ms delay
+      animateLetter(bottomLetter19, 'R', 1200);  // R - 1200ms delay
+    </script>
+  </body>
+</html>

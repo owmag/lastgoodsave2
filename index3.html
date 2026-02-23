@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Pattern</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=block" as="style">
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=block" rel="stylesheet">
+    <link rel="preload" href="Moche/Web/Moche-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="Moche/Web/Moche-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face {
+            font-family: 'Moche';
+            font-style: normal;
+            font-weight: 400;
+            font-display: block;
+            src: url('Moche/Web/Moche-Regular.woff2') format('woff2'), url('Moche/Web/Moche-Regular.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'Moche';
+            font-style: normal;
+            font-weight: 700;
+            font-display: block;
+            src: url('Moche/Web/Moche-Bold.woff2') format('woff2'), url('Moche/Web/Moche-Bold.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'Moche';
+            font-style: normal;
+            font-weight: 300;
+            font-display: block;
+            src: url('Moche/Web/Moche-Light.woff2') format('woff2'), url('Moche/Web/Moche-Light.woff') format('woff');
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; min-height: 100vh; user-select: none; }
+        
+        .wrapper {
+            position: fixed;
+            inset: 0;
+        }
+        
+        /* Visual layer: 4 divs with clip-path, no pointer-events (SVG handles clicks) */
+        .segment {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            transition: clip-path 0.4s ease;
+            z-index: 1;
+        }
+        
+        /* Center (negative space) - expands from middle to fill viewport */
+        .center-cell {
+            position: fixed;
+            inset: 0;
+            background: white;
+            clip-path: polygon(35% 35%, 65% 35%, 65% 65%, 35% 65%);
+            transition: clip-path 0.4s ease, opacity 0.4s ease;
+            z-index: 55;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .center-cell.expanded {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            z-index: 100;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .center-cell.hide-after-rapid {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        
+        /* Collapsed: quadrilateral shapes. Square corners at 35%,65%. */
+        .segment.top {
+            background: #2c2c2c;
+            clip-path: polygon(0 0, 100% 0, 65% 35%, 35% 35%);
+        }
+        .segment.top.expanded {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            z-index: 100;
+        }
+        
+        .segment.right {
+            background: #ffd700;
+            clip-path: polygon(100% 0, 100% 100%, 65% 65%, 65% 35%);
+        }
+        /* Right expanded: vertex order matches collapsed - square edge pushes left */
+        .segment.right.expanded {
+            clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 0);
+            z-index: 100;
+        }
+        
+        .segment.bottom {
+            background: #ff0000;
+            clip-path: polygon(100% 100%, 0 100%, 35% 65%, 65% 65%);
+        }
+        /* Bottom expanded: vertex order matches collapsed - square edge pushes up */
+        .segment.bottom.expanded {
+            clip-path: polygon(100% 100%, 0 100%, 0 0, 100% 0);
+            z-index: 100;
+        }
+        
+        .segment.left {
+            background: #0066cc;
+            clip-path: polygon(0 100%, 0 0, 35% 35%, 35% 65%);
+        }
+        /* Left expanded: vertex order matches collapsed - square edge pushes right */
+        .segment.left.expanded {
+            clip-path: polygon(0 100%, 0 0, 100% 0, 100% 100%);
+            z-index: 100;
+        }
+        /* Keep collapsing segment on top until animation finishes (hides center-cell behind it) */
+        .segment.collapsing {
+            z-index: 100;
+        }
+        
+        /* Squeezed: shared corners stay anchored - converge to same viewport corner */
+        /* When TOP expands: square corners (35,35) and (65,35) become viewport bottom (0,100) and (100,100) */
+        .wrapper.has-expanded.has-top .segment.bottom {
+            clip-path: polygon(100% 100%, 0 100%, 0 100%, 100% 100%);
+        }
+        .wrapper.has-expanded.has-top .segment.left {
+            clip-path: polygon(0 100%, 0 0, 0 100%, 0 100%);
+        }
+        .wrapper.has-expanded.has-top .segment.right {
+            clip-path: polygon(100% 0, 100% 100%, 100% 100%, 100% 100%);
+        }
+        /* When RIGHT expands: square corners (65,35) and (65,65) become viewport left (0,0) and (0,100) */
+        .wrapper.has-expanded.has-right .segment.left {
+            clip-path: polygon(0 100%, 0 0, 0 0, 0 100%);
+        }
+        .wrapper.has-expanded.has-right .segment.top {
+            clip-path: polygon(0 0, 100% 0, 0 0, 0 0);
+        }
+        .wrapper.has-expanded.has-right .segment.bottom {
+            clip-path: polygon(100% 100%, 0 100%, 0 100%, 0 100%);
+        }
+        /* When BOTTOM expands: square corners (35,65) and (65,65) become viewport top (0,0) and (100,0) */
+        .wrapper.has-expanded.has-bottom .segment.top {
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        }
+        .wrapper.has-expanded.has-bottom .segment.left {
+            clip-path: polygon(0 100%, 0 0, 0 0, 0 0);
+        }
+        .wrapper.has-expanded.has-bottom .segment.right {
+            clip-path: polygon(100% 0, 100% 100%, 100% 0, 100% 0);
+        }
+        /* When LEFT expands: square corners (35,35) and (35,65) become viewport right (100,0) and (100,100) */
+        .wrapper.has-expanded.has-left .segment.right {
+            clip-path: polygon(100% 0, 100% 100%, 100% 100%, 100% 0);
+        }
+        .wrapper.has-expanded.has-left .segment.top {
+            clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0);
+        }
+        .wrapper.has-expanded.has-left .segment.bottom {
+            clip-path: polygon(100% 100%, 0 100%, 100% 100%, 100% 100%);
+        }
+        /* When CENTER expands: all 4 segments squeeze to their viewport edges */
+        .wrapper.has-expanded.has-center .segment.top {
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        }
+        .wrapper.has-expanded.has-center .segment.right {
+            clip-path: polygon(100% 0, 100% 100%, 100% 100%, 100% 0);
+        }
+        .wrapper.has-expanded.has-center .segment.bottom {
+            clip-path: polygon(100% 100%, 0 100%, 0 100%, 100% 100%);
+        }
+        .wrapper.has-expanded.has-center .segment.left {
+            clip-path: polygon(0 100%, 0 0, 0 0, 0 100%);
+        }
+        
+        /* Hit detection: SVG polygons receive clicks only in their drawn shape */
+        .hit-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+        .hit-layer svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: auto;
+        }
+        .wrapper.has-expanded .hit-layer {
+            pointer-events: none;
+        }
+        .wrapper.has-expanded .hit-layer svg {
+            pointer-events: none;
+        }
+        .hit-polygon {
+            cursor: pointer;
+            fill: transparent;
+        }
+        
+        .segment-title {
+            position: absolute;
+            font-family: "Moche", sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            letter-spacing: 0.02em;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .segment.top .segment-title {
+            top: 12%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+        }
+        .segment.right .segment-title {
+            right: 12%;
+            top: 50%;
+            transform: translate(50%, -50%) rotate(90deg);
+            color: #1a1a1a;
+        }
+        .segment.bottom .segment-title {
+            bottom: 12%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            color: #fff;
+        }
+        .segment.left .segment-title {
+            left: 12%;
+            top: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            color: #fff;
+        }
+        
+        .center-square-text {
+            font-family: "Nanum Gothic", sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: clamp(0.9rem, 2.5vw, 1.5rem);
+            letter-spacing: 0.15em;
+            color: #1a1a1a;
+            pointer-events: none;
+            user-select: none;
+        }
+        .center-square-text.welcome-reveal {
+            opacity: 0;
+            animation: welcomeFadeIn 1.5s ease 0.5s forwards;
+        }
+        .center-square-text.enter-exit {
+            animation: enterShrinkFade 0.25s ease forwards;
+        }
+        .center-square-text.welcome-exit {
+            animation: welcomeShrinkFade 0.25s ease forwards;
+        }
+        .center-square-text.enter-reveal {
+            opacity: 0;
+            animation: enterFadeIn 2s ease forwards;
+        }
+        @keyframes welcomeFadeIn {
+            to { opacity: 1; }
+        }
+        @keyframes enterShrinkFade {
+            to {
+                transform: scale(0.4);
+                opacity: 0;
+            }
+        }
+        @keyframes welcomeShrinkFade {
+            to {
+                transform: scale(0.4);
+                opacity: 0;
+            }
+        }
+        @keyframes enterFadeIn {
+            to { opacity: 1; }
+        }
+        .center-square-text.text-hidden {
+            opacity: 0 !important;
+        }
+        .center-square-text.text-suppress-transition {
+            opacity: 0 !important;
+            visibility: hidden;
+        }
+        .center-square-text.text-reveal-after-rapid {
+            animation: textRevealAfterRapid 0.5s ease forwards;
+        }
+        @keyframes textRevealAfterRapid {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        #backArrow {
+            display: none;
+            position: fixed;
+            top: 12%;
+            left: 6%;
+            transform: translateY(-50%);
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            color: #fff;
+            mix-blend-mode: difference;
+            z-index: 1000;
+            padding: 12px 15px;
+            border-radius: 8px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: "Moche", sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        #backArrow.show {
+            opacity: 1;
+            pointer-events: auto;
+            display: block;
+        }
+        .wrapper.has-expanded.has-center #backArrow {
+            display: none !important;
+        }
+    </style>
+</head>
+<body tabindex="0">
+    <div class="wrapper" id="wrapper">
+        <div class="segment top" data-segment="top"><span class="segment-title">Listen</span></div>
+        <div class="segment right" data-segment="right"><span class="segment-title">Sound</span></div>
+        <div class="segment bottom" data-segment="bottom"><span class="segment-title">Retreat</span></div>
+        <div class="segment left" data-segment="left"><span class="segment-title">Contact</span></div>
+        <div class="center-cell" id="centerCell">
+            <span class="center-square-text">Enter</span>
+        </div>
+        <div class="hit-layer">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polygon class="hit-polygon" data-segment="top" points="0,0 100,0 65,35 35,35" />
+                <polygon class="hit-polygon" data-segment="right" points="100,0 100,100 65,65 65,35" />
+                <polygon class="hit-polygon" data-segment="bottom" points="100,100 0,100 35,65 65,65" />
+                <polygon class="hit-polygon" data-segment="left" points="0,100 0,0 35,35 35,65" />
+                <polygon class="hit-polygon" data-segment="center" points="35,35 65,35 65,65 35,65" />
+            </svg>
+        </div>
+    </div>
+    
+    <script>
+        const wrapper = document.getElementById('wrapper');
+        const segments = document.querySelectorAll('.segment');
+        const hitPolygons = document.querySelectorAll('.hit-polygon');
+        
+        const backArrow = document.createElement('div');
+        backArrow.id = 'backArrow';
+        backArrow.innerHTML = '←';
+        document.body.appendChild(backArrow);
+        
+        let expandedSegment = null;
+        let centerExpanded = false;
+        let isMouseDown = false;
+        let mouseDownOnTarget = null;
+        let arrowMouseDown = false;
+        let lastCenterClickTime = 0;
+        let centerRapidClickMode = false;
+        let centerRapidClickTimer = null;
+        let expandCenterTimeout = null;
+        let collapseCenterTimeout = null;
+        let lastSegmentOrBackTime = 0;
+        let segmentBackRapidMode = false;
+        let segmentBackRapidTimer = null;
+        const CENTER_ANIM_MS = 250;
+        const CENTER_DEBOUNCE_MS = 1200;
+        
+        function getSegmentDiv(name) {
+            return document.querySelector('.segment.' + name);
+        }
+        
+        function expandSegment(segment) {
+            const now = Date.now();
+            const wasRapidSwitch = (now - lastSegmentOrBackTime) < CENTER_ANIM_MS;
+            lastSegmentOrBackTime = now;
+            if (wasRapidSwitch) {
+                const centerCell = document.getElementById('centerCell');
+                centerCell.classList.add('hide-after-rapid');
+                if (segmentBackRapidTimer) clearTimeout(segmentBackRapidTimer);
+                segmentBackRapidTimer = setTimeout(showCenterAfterRapidSegmentBack, CENTER_DEBOUNCE_MS);
+            }
+            expandedSegment = segment;
+            segment.classList.add('expanded');
+            wrapper.classList.add('has-expanded');
+            wrapper.classList.remove('has-top', 'has-right', 'has-bottom', 'has-left', 'has-center');
+            wrapper.classList.add('has-' + segment.dataset.segment);
+            backArrow.classList.add('show');
+        }
+        
+        const EXIT_MS = 250;
+        const CELL_ANIM_MS = 400;
+        const SETTLE_MS = 150;
+        
+        function expandCenter() {
+            if (collapseCenterTimeout) {
+                clearTimeout(collapseCenterTimeout);
+                collapseCenterTimeout = null;
+            }
+            centerExpanded = true;
+            const centerCell = document.getElementById('centerCell');
+            const centerText = centerCell.querySelector('.center-square-text');
+            centerText.classList.add('text-suppress-transition');
+            const isWelcome = centerText.textContent.toLowerCase() === 'welcome';
+            centerText.classList.remove('enter-exit', 'enter-reveal');
+            centerCell.classList.add('expanded');
+            wrapper.classList.add('has-expanded', 'has-center');
+            wrapper.classList.remove('has-top', 'has-right', 'has-bottom', 'has-left');
+            backArrow.classList.remove('show');
+            if (isWelcome) {
+                centerText.classList.remove('welcome-reveal', 'welcome-exit');
+                void centerText.offsetHeight;
+                if (!centerRapidClickMode) centerText.classList.add('welcome-exit');
+                if (expandCenterTimeout) clearTimeout(expandCenterTimeout);
+                expandCenterTimeout = setTimeout(() => {
+                    expandCenterTimeout = null;
+                    if (!centerExpanded) return;
+                    centerText.classList.remove('welcome-exit', 'text-suppress-transition');
+                    centerText.textContent = 'Enter';
+                    centerText.classList.add('enter-reveal');
+                    setTimeout(() => centerText.classList.remove('enter-reveal'), 2000);
+                }, 1000);
+            } else {
+                centerText.classList.add('text-suppress-transition');
+                centerText.classList.remove('welcome-reveal');
+                centerText.textContent = 'Enter';
+                setTimeout(() => {
+                    centerText.classList.remove('text-suppress-transition');
+                    centerText.classList.add('enter-reveal');
+                    setTimeout(() => centerText.classList.remove('enter-reveal'), 2000);
+                }, CELL_ANIM_MS + SETTLE_MS);
+            }
+        }
+        
+        function collapseSegment() {
+            if (!expandedSegment) return;
+            const cell = expandedSegment;
+            cell.classList.add('collapsing');
+            cell.classList.remove('expanded');
+            wrapper.classList.remove('has-expanded', 'has-top', 'has-right', 'has-bottom', 'has-left');
+            backArrow.classList.remove('show');
+            expandedSegment = null;
+            setTimeout(() => cell.classList.remove('collapsing'), 400);
+        }
+        
+        function collapseCenter() {
+            if (!centerExpanded) return;
+            if (expandCenterTimeout) {
+                clearTimeout(expandCenterTimeout);
+                expandCenterTimeout = null;
+            }
+            centerExpanded = false;
+            const centerCell = document.getElementById('centerCell');
+            const centerText = centerCell.querySelector('.center-square-text');
+            centerText.classList.add('text-suppress-transition');
+            centerText.classList.remove('enter-exit', 'enter-reveal', 'welcome-exit');
+            void centerText.offsetHeight;
+            if (!centerRapidClickMode) centerText.classList.add('enter-exit');
+            centerCell.classList.remove('expanded');
+            wrapper.classList.remove('has-expanded', 'has-center');
+            backArrow.classList.remove('show');
+            if (collapseCenterTimeout) clearTimeout(collapseCenterTimeout);
+            collapseCenterTimeout = setTimeout(() => {
+                collapseCenterTimeout = null;
+                centerText.classList.remove('enter-exit', 'text-suppress-transition');
+                centerText.textContent = 'Welcome';
+                centerText.classList.add('welcome-reveal');
+            }, CELL_ANIM_MS + SETTLE_MS);
+        }
+        
+        function showCenterAfterRapidSegmentBack() {
+            segmentBackRapidMode = false;
+            segmentBackRapidTimer = null;
+            const centerCell = document.getElementById('centerCell');
+            centerCell.classList.remove('hide-after-rapid');
+        }
+        
+        function collapseAll() {
+            const now = Date.now();
+            const wasRapid = (now - lastSegmentOrBackTime) < CENTER_ANIM_MS;
+            const centerCell = document.getElementById('centerCell');
+            if (expandedSegment) {
+                if (wasRapid) {
+                    segmentBackRapidMode = true;
+                    centerCell.classList.add('hide-after-rapid');
+                    if (segmentBackRapidTimer) clearTimeout(segmentBackRapidTimer);
+                    segmentBackRapidTimer = setTimeout(showCenterAfterRapidSegmentBack, CENTER_DEBOUNCE_MS);
+                } else {
+                    if (segmentBackRapidTimer) { clearTimeout(segmentBackRapidTimer); segmentBackRapidTimer = null; }
+                    centerCell.classList.remove('hide-after-rapid');
+                }
+                collapseSegment();
+            }
+            if (centerExpanded) collapseCenter();
+            lastSegmentOrBackTime = now;
+        }
+        
+        function showTextAfterRapidClick() {
+            centerRapidClickMode = false;
+            centerRapidClickTimer = null;
+            if (expandCenterTimeout) { clearTimeout(expandCenterTimeout); expandCenterTimeout = null; }
+            if (collapseCenterTimeout) { clearTimeout(collapseCenterTimeout); collapseCenterTimeout = null; }
+            const centerCell = document.getElementById('centerCell');
+            const centerText = centerCell.querySelector('.center-square-text');
+            centerText.classList.remove('text-hidden', 'text-suppress-transition', 'enter-exit', 'enter-reveal', 'welcome-exit', 'welcome-reveal', 'text-reveal-after-rapid');
+            centerText.textContent = centerExpanded ? 'Enter' : 'Welcome';
+            if (centerExpanded) {
+                centerCell.classList.add('expanded');
+                wrapper.classList.add('has-expanded', 'has-center');
+                wrapper.classList.remove('has-top', 'has-right', 'has-bottom', 'has-left');
+            } else {
+                centerCell.classList.remove('expanded');
+                wrapper.classList.remove('has-expanded', 'has-center');
+            }
+            void centerText.offsetHeight;
+            centerText.classList.add('text-reveal-after-rapid');
+            setTimeout(() => centerText.classList.remove('text-reveal-after-rapid'), 500);
+        }
+        
+        function hideCenterTextAggressive() {
+            const centerText = document.getElementById('centerCell').querySelector('.center-square-text');
+            centerText.classList.remove('enter-exit', 'enter-reveal', 'welcome-exit', 'welcome-reveal');
+            centerText.classList.add('text-hidden', 'text-suppress-transition');
+        }
+        
+        function handleCenterRapidClick(cb) {
+            const now = Date.now();
+            const centerText = document.getElementById('centerCell').querySelector('.center-square-text');
+            if (centerRapidClickMode) {
+                if (centerRapidClickTimer) clearTimeout(centerRapidClickTimer);
+                centerRapidClickTimer = setTimeout(showTextAfterRapidClick, CENTER_DEBOUNCE_MS);
+                hideCenterTextAggressive();
+                cb();
+                return;
+            }
+            if (now - lastCenterClickTime < CENTER_ANIM_MS) {
+                centerRapidClickMode = true;
+                hideCenterTextAggressive();
+                if (centerRapidClickTimer) clearTimeout(centerRapidClickTimer);
+                centerRapidClickTimer = setTimeout(showTextAfterRapidClick, CENTER_DEBOUNCE_MS);
+            }
+            lastCenterClickTime = now;
+            cb();
+        }
+        
+        hitPolygons.forEach(polygon => {
+            const segmentName = polygon.dataset.segment;
+            const segmentDiv = segmentName === 'center' ? null : getSegmentDiv(segmentName);
+            const target = segmentName === 'center' ? 'center' : segmentDiv;
+            
+            polygon.addEventListener('mousedown', () => {
+                isMouseDown = true;
+                mouseDownOnTarget = target;
+            });
+            
+            polygon.addEventListener('mouseup', () => {
+                if (!isMouseDown) return;
+                if (mouseDownOnTarget !== target) return;
+                isMouseDown = false;
+                mouseDownOnTarget = null;
+                
+                if (segmentName === 'center') {
+                    if (expandedSegment || centerExpanded) return;
+                    handleCenterRapidClick(expandCenter);
+                } else {
+                    if (centerExpanded) collapseCenter();
+                    if (expandedSegment && expandedSegment !== segmentDiv) {
+                        collapseSegment();
+                    }
+                    expandSegment(segmentDiv);
+                }
+            });
+        });
+        
+        document.addEventListener('mouseup', () => {
+            arrowMouseDown = false;
+            isMouseDown = false;
+            mouseDownOnTarget = null;
+            backArrow.style.opacity = 1;
+        });
+        
+        backArrow.addEventListener('mousedown', (e) => {
+            arrowMouseDown = true;
+            backArrow.style.opacity = 0.6;
+            e.preventDefault();
+        });
+        
+        backArrow.addEventListener('mouseup', (e) => {
+            backArrow.style.opacity = 1;
+            if (!arrowMouseDown) return;
+            arrowMouseDown = false;
+            
+            const rect = backArrow.getBoundingClientRect();
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                collapseAll();
+            }
+        });
+        
+        backArrow.addEventListener('mouseleave', () => {
+            if (arrowMouseDown) {
+                backArrow.style.opacity = 1;
+            }
+        });
+        
+        backArrow.addEventListener('mouseenter', () => {
+            if (arrowMouseDown) {
+                backArrow.style.opacity = 0.6;
+            }
+        });
+        
+        const centerCell = document.getElementById('centerCell');
+        centerCell.addEventListener('click', () => {
+            if (centerExpanded) {
+                handleCenterRapidClick(collapseCenter);
+            }
+        });
+        
+        const arrowToSegment = { ArrowUp: 'top', ArrowRight: 'right', ArrowDown: 'bottom', ArrowLeft: 'left' };
+        const handleKey = (e) => {
+            if (e.key === 'Escape' || e.code === 'Escape') {
+                if (centerExpanded) return;
+                e.preventDefault();
+                if (expandedSegment) collapseAll();
+                else expandCenter();
+                return;
+            }
+            if (e.key === 'Enter' || e.code === 'Enter') {
+                if (centerExpanded) {
+                    e.preventDefault();
+                    handleCenterRapidClick(collapseCenter);
+                }
+                return;
+            }
+            const segmentName = arrowToSegment[e.key] || arrowToSegment[e.code];
+            if (segmentName) {
+                e.preventDefault();
+                if (centerExpanded) collapseCenter();
+                if (expandedSegment && expandedSegment !== getSegmentDiv(segmentName)) collapseSegment();
+                expandSegment(getSegmentDiv(segmentName));
+            }
+        };
+        window.addEventListener('keydown', handleKey, true);
+        
+        expandCenter();
+    </script>
+</body>
+</html>

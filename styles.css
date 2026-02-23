@@ -1,0 +1,168 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+/* OMAR J slides up */
+.text-slide-up {
+  transform: translate(-50%, -50%) translateY(-30px) !important;
+  transition: transform 0.2s ease-in-out;
+}
+
+/* FULL-STACK DEVELOPER slides down */
+.text-slide-down {
+  transform: translate(-50%, -50%) translateY(30px) !important;
+  transition: transform 0.2s ease-in-out;
+}
+/* body keeps your original grid background */
+body {
+  margin: 0;
+  height: 100vh;
+  background: #ffffff;
+  color: #222;
+  font-family: "Nanum Gothic", sans-serif;
+}
+
+/* overlay container: full viewport, uses grid to match background */
+#highlight-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  pointer-events: auto; /* now allows clicks */
+  user-select: none;
+  transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+}
+
+/* each cell draws its own grey border */
+.highlight-cell {
+
+  box-sizing: border-box;
+  border: 0.5px solid #d7d7d7;
+}
+
+/* Letter grid - same structure as highlight grid but different color */
+#letter-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  pointer-events: none;
+  user-select: none;
+  transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+  z-index: 2;
+}
+
+/* Letter grid cells with different colored borders */
+.letter-grid-cell {
+  box-sizing: border-box;
+  border: transparent; /* transparent grid*/
+}
+
+/* Mask-1 grid - same structure as other grids */
+#mask-1-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  pointer-events: none;
+  user-select: none;
+  transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+  z-index: 3;
+}
+
+/* Mask-1 grid cells */
+.mask-1-grid-cell {
+  box-sizing: border-box;
+  border: transparent; /* transparent grid */
+}
+
+/* All OMAR letters share the same styling */
+#center-letter, #letter-m, #letter-a, #letter-r, #letter-j, #bottom-w, #bottom-letter-1, #bottom-letter-2, #bottom-letter-3, #bottom-letter-4, #bottom-letter-5, #bottom-letter-6, #bottom-letter-7, #bottom-letter-8, #bottom-letter-9, #bottom-letter-10, #bottom-letter-11, #bottom-letter-12, #bottom-letter-13, #bottom-letter-14, #bottom-letter-15, #bottom-letter-16, #bottom-letter-17, #bottom-letter-18, #bottom-letter-19 {
+  position: fixed;
+  font-family: "Doto", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: "ROND" 0;
+  font-size: 40px;
+  color: orange;
+  z-index: 10;
+  pointer-events: none;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  mix-blend-mode: difference;
+  transition: transform 0.2s ease-in-out;
+
+}
+
+/* Style for project squares */
+
+/* Wrapper to stabilise box size */
+#follower-wrapper {
+  position: fixed;
+  pointer-events: none;
+  display: inline-block;
+  opacity: 0;
+}
+
+/* The text element itself */
+#follower-text {
+  background: rgba(255, 255, 255, 0.8);
+  padding: 4px 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  white-space: nowrap;
+  transition: none; /* no ease */
+}
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 100px);
+  grid-template-rows: repeat(5, 100px);
+  transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+}
+
+.grid.expanded-col-2 {
+  grid-template-columns: 100px 150px 100px 100px 100px; /* Column 2 bigger */
+}
+
+.grid.expanded-row-3 {
+  grid-template-rows: 100px 100px 150px 100px 100px; /* Row 3 bigger */
+}
+
+#backArrow {
+  display: none;
+  position: fixed;
+  font-size: 4rem;
+  color: #fff;
+  z-index: 2000;
+  padding: 12px 15px;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  font-family: "Nanum Gothic", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+#backArrow.show {
+  opacity: 1;
+  pointer-events: auto;
+  display: block;
+}
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Pattern</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f0f0;
+        }
+        
+        .container {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .triangle {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+        
+        .top-left {
+            top: 0;
+            left: 0;
+            border-top: 200px solid #2c2c2c;
+            border-right: 200px solid transparent;
+            border-left: 200px solid #2c2c2c;
+            border-bottom: 200px solid transparent;
+        }
+        
+        .top-right {
+            top: 0;
+            right: 0;
+            border-top: 200px solid #ffd700;
+            border-left: 200px solid transparent;
+            border-right: 200px solid #ffd700;
+            border-bottom: 200px solid transparent;
+        }
+        
+        .bottom-right {
+            bottom: 0;
+            right: 0;
+            border-bottom: 200px solid #ff0000;
+            border-left: 200px solid transparent;
+            border-right: 200px solid #ff0000;
+            border-top: 200px solid transparent;
+        }
+        
+        .bottom-left {
+            bottom: 0;
+            left: 0;
+            border-bottom: 200px solid #0066cc;
+            border-right: 200px solid transparent;
+            border-left: 200px solid #0066cc;
+            border-top: 200px solid transparent;
+        }
+        
+        .center-square {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            background-color: white;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="triangle top-left"></div>
+        <div class="triangle top-right"></div>
+        <div class="triangle bottom-right"></div>
+        <div class="triangle bottom-left"></div>
+        <div class="center-square"></div>
+    </div>
+</body>
+</html>
